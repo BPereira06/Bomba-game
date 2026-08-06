@@ -284,11 +284,8 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #08010f;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 50% -5%, rgba(120, 40, 200, 0.22), transparent),
-    radial-gradient(ellipse 45% 35% at 90% 85%, rgba(30, 100, 255, 0.10), transparent);
-  transition: background-image 0.5s ease;
+  background: #FDF8E2;
+  transition: background-color 0.5s ease;
 }
 
 /* Pulsa vermelho quando urgente */
@@ -296,8 +293,8 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   animation: screen-urgent 0.5s ease infinite alternate;
 }
 @keyframes screen-urgent {
-  from { background-color: #08010f; }
-  to   { background-color: #1a0606; }
+  from { background-color: #FDF8E2; }
+  to   { background-color: #FFB3B3; }
 }
 
 /* ── Badge de rodada (acima do header) ──────────────────────────────────── */
@@ -306,11 +303,12 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   z-index: 1;
   text-align: center;
   padding: 3rem 1.25rem 0;
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.25);
+  color: #1E2022;
+  opacity: 0.7;
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
@@ -326,8 +324,9 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: #FFFFFF;
+  border: 3px solid #1E2022;
+  box-shadow: 3px 3px 0px #1E2022;
   border-radius: 999px;
   padding: 0.4rem 0.875rem;
   max-width: 115px;
@@ -336,20 +335,19 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
 }
 
 .chip-icon {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   flex-shrink: 0;
   line-height: 1;
 }
 
 .chip-times {
-  background: rgba(245, 158, 11, 0.10);
-  border-color: rgba(245, 158, 11, 0.22);
+  background: #F7D070;
 }
 
 .chip-name {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.70);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #1E2022;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -360,8 +358,9 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: rgba(139, 92, 246, 0.12);
-  border: 1px solid rgba(139, 92, 246, 0.22);
+  background: #FFFFFF;
+  border: 3px solid #1E2022;
+  box-shadow: 3px 3px 0px #1E2022;
   border-radius: 0.875rem;
   padding: 0.35rem 0.7rem;
   min-width: 56px;
@@ -369,19 +368,19 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   font-family: 'Poppins', sans-serif;
   font-size: 1.1rem;
   font-weight: 900;
-  color: rgba(167, 139, 250, 0.90);
+  color: #1E2022;
   transition: background 0.3s, color 0.3s;
   line-height: 1.15;
 }
-.round-pts.pts-positive { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.28); color: rgb(52,211,153); }
-.round-pts.pts-negative { background: rgba(239,68,68,0.12);  border-color: rgba(239,68,68,0.25);  color: rgb(248,113,113); }
+.round-pts.pts-positive { background: #A8E6CF; }
+.round-pts.pts-negative { background: #FF8B94; }
 
 .pts-label {
   font-size: 0.55rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.10em;
   text-transform: uppercase;
-  opacity: 0.60;
+  opacity: 0.8;
 }
 
 /* ── Área da carta ───────────────────────────────────────────────────────── */
@@ -413,10 +412,11 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   align-items: center;
   justify-content: center;
   gap: 0.15rem;
-  border: none;
+  border: 4px solid #1E2022;
   border-radius: 1.125rem;
+  box-shadow: 4px 4px 0px #1E2022;
   cursor: pointer;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
   user-select: none;
   -webkit-user-select: none;
   padding: 0.875rem 0.5rem;
@@ -432,37 +432,40 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   justify-content: center;
 }
 
-.action-btn:active { transform: scale(0.92); }
-.action-btn:hover  { filter: brightness(1.15); }
+.action-btn:active { 
+  transform: translate(2px, 2px); 
+  box-shadow: 2px 2px 0px #1E2022;
+}
+.action-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1E2022;
+}
 
-.action-icon  { font-size: 1.35rem; line-height: 1; }
-.action-label { font-size: 0.72rem; font-weight: 700; }
+.action-icon  { font-size: 1.45rem; line-height: 1; }
+.action-label { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; }
 .action-pts   {
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.06em;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 
 /* Acertou */
 .correct {
-  background: rgba(16, 185, 129, 0.17);
-  border: 1.5px solid rgba(16, 185, 129, 0.33);
-  color: rgb(52, 211, 153);
+  background: #A8E6CF;
+  color: #1E2022;
 }
 
 /* Pular */
 .skip {
-  background: rgba(245, 158, 11, 0.14);
-  border: 1.5px solid rgba(245, 158, 11, 0.28);
-  color: rgb(252, 211, 77);
+  background: #F7D070;
+  color: #1E2022;
 }
 
 /* Falou Proibida */
 .wrong {
-  background: rgba(239, 68, 68, 0.14);
-  border: 1.5px solid rgba(239, 68, 68, 0.28);
-  color: rgb(248, 113, 113);
+  background: #FF8B94;
+  color: #1E2022;
 }
 
 /* ── Transições entre fases ──────────────────────────────────────────────── */

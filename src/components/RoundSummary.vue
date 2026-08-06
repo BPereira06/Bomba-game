@@ -32,19 +32,19 @@ const deltaClass = computed(() => ({
   'delta-neutral':  !isPositive.value && !isNegative.value,
 }))
 
-const GRADIENTS = [
-  { g1: '#7c3aed', g2: '#4f46e5' },
-  { g1: '#0ea5e9', g2: '#0284c7' },
-  { g1: '#ec4899', g2: '#db2777' },
-  { g1: '#10b981', g2: '#059669' },
-  { g1: '#f59e0b', g2: '#d97706' },
-  { g1: '#a855f7', g2: '#9333ea' },
-  { g1: '#14b8a6', g2: '#0d9488' },
-  { g1: '#f97316', g2: '#ea580c' },
+const COLORS = [
+  { g1: '#4ECDC4', g2: '#4ECDC4' },
+  { g1: '#FF6B6B', g2: '#FF6B6B' },
+  { g1: '#F7D070', g2: '#F7D070' },
+  { g1: '#A8E6CF', g2: '#A8E6CF' },
+  { g1: '#FF8B94', g2: '#FF8B94' },
+  { g1: '#C5A3FF', g2: '#C5A3FF' },
+  { g1: '#98DDCA', g2: '#98DDCA' },
+  { g1: '#FFAAA5', g2: '#FFAAA5' },
 ]
 
 const playerGrad = computed(
-  () => GRADIENTS[store.currentPlayerIndex % GRADIENTS.length]
+  () => COLORS[store.currentPlayerIndex % COLORS.length]
 )
 
 // Gap em relação ao líder
@@ -80,7 +80,7 @@ const nextLabel = computed(() =>
         <!-- Avatar -->
         <div
           class="result-avatar"
-          :style="`background: linear-gradient(135deg, ${playerGrad.g1}, ${playerGrad.g2})`"
+          :style="`background: ${playerGrad.g1}`"
         >
           {{ store.currentPlayer?.name?.charAt(0).toUpperCase() }}
         </div>
@@ -180,14 +180,11 @@ const nextLabel = computed(() =>
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  background: #08010f;
+  background: #FDF8E2;
 }
 
 .summary-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(239, 68, 68, 0.20), transparent 65%);
-  pointer-events: none;
+  display: none;
 }
 
 /* ── Conteúdo ─────────────────────────────────────────────────────────────── */
@@ -203,14 +200,15 @@ const nextLabel = computed(() =>
 }
 
 .summary-tag {
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: 0.7rem;
+  font-weight: 900;
   letter-spacing: 0.16em;
-  color: rgba(252, 165, 165, 0.85);
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.28);
+  color: #1E2022;
+  background: #FF8B94;
+  border: 3px solid #1E2022;
+  box-shadow: 2px 2px 0px #1E2022;
   border-radius: 999px;
-  padding: 0.4rem 1.2rem;
+  padding: 0.5rem 1.2rem;
   animation: tag-shake 0.55s ease 0.1s both;
   text-align: center;
 }
@@ -232,17 +230,18 @@ const nextLabel = computed(() =>
 }
 
 .result-avatar {
-  width: 68px;
-  height: 68px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Poppins', sans-serif;
-  font-size: 1.75rem;
+  font-size: 2.2rem;
   font-weight: 900;
-  color: #fff;
-  box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 8px 24px rgba(0,0,0,0.50);
+  color: #1E2022;
+  border: 4px solid #1E2022;
+  box-shadow: 6px 6px 0px #1E2022;
   animation: avatar-pop 0.5s cubic-bezier(.34,1.56,.64,1) both;
 }
 @keyframes avatar-pop {
@@ -253,10 +252,12 @@ const nextLabel = computed(() =>
 
 .result-name {
   font-family: 'Poppins', sans-serif;
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #1E2022;
   margin: 0;
+  -webkit-text-stroke: 1.5px #1E2022;
+  text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
 }
 
 /* Delta */
@@ -266,6 +267,8 @@ const nextLabel = computed(() =>
   align-items: center;
   border-radius: 1.125rem;
   padding: 0.75rem 2rem;
+  border: 4px solid #1E2022;
+  box-shadow: 6px 6px 0px #1E2022;
   animation: delta-pop 0.45s cubic-bezier(.34,1.56,.64,1) 0.15s both;
 }
 @keyframes delta-pop {
@@ -274,52 +277,55 @@ const nextLabel = computed(() =>
   100% { opacity: 1; transform: scale(1); }
 }
 
-.delta-positive { background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.30); }
-.delta-neutral  { background: rgba(100,100,120,0.12); border: 1px solid rgba(255,255,255,0.10); }
-.delta-negative { background: rgba(239,68,68,0.12);   border: 1px solid rgba(239,68,68,0.28); }
+.delta-positive { background: #A8E6CF; }
+.delta-neutral  { background: #FFFFFF; }
+.delta-negative { background: #FF8B94; }
 
 .delta-number {
   font-family: 'Poppins', sans-serif;
-  font-size: 2.4rem;
+  font-size: 2.8rem;
   font-weight: 900;
   line-height: 1;
+  color: #1E2022;
 }
-.delta-positive .delta-number { color: rgb(52,211,153); }
-.delta-neutral  .delta-number { color: rgba(255,255,255,0.40); }
-.delta-negative .delta-number { color: rgb(248,113,113); }
 
 .delta-label {
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+  color: #1E2022;
+  opacity: 0.8;
   margin-top: 0.15rem;
 }
 
 .total-score {
-  font-size: 0.8rem;
-  color: rgba(255,255,255,0.42);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1E2022;
+  opacity: 0.8;
   margin: 0;
 }
-.total-score strong { color: rgba(255,255,255,0.82); font-weight: 700; }
+.total-score strong { color: #1E2022; font-weight: 900; opacity: 1; }
 
 /* ── Tabela de classificação ──────────────────────────────────────────────── */
 .mini-board {
   width: 100%;
   max-width: 380px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: #FFFFFF;
+  border: 4px solid #1E2022;
+  box-shadow: 6px 6px 0px #1E2022;
   border-radius: 1.125rem;
   padding: 0.875rem;
 }
 
 .mini-board-title {
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 900;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.28);
+  color: #1E2022;
+  opacity: 0.8;
   text-align: center;
   margin: 0 0 0.625rem;
 }
@@ -339,38 +345,33 @@ const nextLabel = computed(() =>
   gap: 0.5rem;
   padding: 0.5rem 0.625rem;
   border-radius: 0.75rem;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   transition: all 0.2s;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
 }
 
 /* Jogador/time da vez → violet */
 .mini-board-item.is-current {
-  background: rgba(139, 92, 246, 0.14);
-  border-color: rgba(139, 92, 246, 0.25);
+  background: #FDF8E2;
+  border-color: #1E2022;
 }
 
 /* Líder → gold, com animação de brilho */
 .mini-board-item.is-leader {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.30);
-  box-shadow: 0 0 16px rgba(245, 158, 11, 0.12);
-  animation: leader-pulse 2s ease infinite alternate;
+  background: #F7D070;
+  border-color: #1E2022;
+  box-shadow: 2px 2px 0px #1E2022;
 }
 
 /* Se o jogador da vez for também o líder, a borda dourada prevalece */
 .mini-board-item.is-leader.is-current {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.40);
+  background: #F7D070;
+  border-color: #1E2022;
+  box-shadow: 4px 4px 0px #1E2022;
 }
 
-@keyframes leader-pulse {
-  from { box-shadow: 0 0 10px rgba(245,158,11,0.10); }
-  to   { box-shadow: 0 0 22px rgba(245,158,11,0.22); }
-}
-
-.board-medal { font-size: 0.95rem; width: 1.5rem; text-align: center; flex-shrink: 0; }
-.board-name  { flex: 1; color: rgba(255,255,255,0.78); font-weight: 600;
+.board-medal { font-size: 1rem; width: 1.5rem; text-align: center; flex-shrink: 0; }
+.board-name  { flex: 1; color: #1E2022; font-weight: 800;
                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .leader-badge {
@@ -385,23 +386,23 @@ const nextLabel = computed(() =>
 }
 
 .gap-label {
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: rgba(248, 113, 113, 0.65);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #FF6B6B;
   min-width: 2.2rem;
   text-align: right;
   flex-shrink: 0;
 }
 
 .board-score {
-  color: rgba(167,139,250,0.85);
-  font-weight: 700;
-  font-size: 0.78rem;
+  color: #E54B4B;
+  font-weight: 900;
+  font-size: 0.85rem;
   min-width: 3rem;
   text-align: right;
   flex-shrink: 0;
 }
-.board-score.score-leader { color: rgb(251, 191, 36); }
+.board-score.score-leader { color: #1E2022; }
 
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 .summary-footer {
@@ -416,37 +417,53 @@ const nextLabel = computed(() =>
 .next-btn {
   width: 100%;
   padding: 1.1rem;
-  border-radius: 1.125rem;
-  background: linear-gradient(135deg, #7c3aed, #4338ca);
-  color: #fff;
+  border-radius: 9999px;
+  background: #4ECDC4;
+  color: #1E2022;
   font-family: 'Inter', sans-serif;
-  font-size: 1rem;
-  font-weight: 700;
-  border: none;
+  font-size: 1.05rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  border: 4px solid #1E2022;
   cursor: pointer;
-  box-shadow: 0 6px 24px rgba(109,40,217,0.40);
+  box-shadow: 6px 6px 0px #1E2022;
   transition: all 0.15s ease;
   user-select: none;
   -webkit-user-select: none;
 }
-.next-btn:active { transform: scale(0.97); }
-.next-btn:hover  { filter: brightness(1.10); }
+.next-btn:active { 
+  transform: translate(2px, 2px);
+  box-shadow: 4px 4px 0px #1E2022;
+}
+.next-btn:hover { 
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0px #1E2022;
+}
 
 .end-btn {
   width: 100%;
   padding: 0.9rem;
-  border-radius: 1.125rem;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.55);
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 4px solid #1E2022;
+  color: #1E2022;
   font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
   cursor: pointer;
+  box-shadow: 4px 4px 0px #1E2022;
   transition: all 0.15s ease;
   user-select: none;
   -webkit-user-select: none;
 }
-.end-btn:active { transform: scale(0.97); }
-.end-btn:hover  { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.80); }
+.end-btn:active { 
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #1E2022;
+}
+.end-btn:hover { 
+  background: #f8f9fa;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1E2022;
+}
 </style>

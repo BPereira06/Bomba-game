@@ -92,8 +92,9 @@ function confirmExit() {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #FFFFFF;
+  border: 3px solid #1E2022;
+  box-shadow: 2px 2px 0px #1E2022;
   border-radius: 999px;
   padding: 0.35rem 0.75rem 0.35rem 0.55rem;
   cursor: pointer;
@@ -103,20 +104,20 @@ function confirmExit() {
   /* Evitar conflito com safe-area em notch */
   top: max(14px, env(safe-area-inset-top, 14px));
 }
-.exit-trigger:hover  { background: rgba(255, 255, 255, 0.13); }
-.exit-trigger:active { transform: scale(0.95); }
+.exit-trigger:hover  { transform: translate(-2px, -2px); box-shadow: 4px 4px 0px #1E2022; }
+.exit-trigger:active { transform: translate(2px, 2px); box-shadow: 0px 0px 0px #1E2022; }
 
 .exit-icon {
   font-size: 0.7rem;
   font-weight: 900;
-  color: rgba(255, 255, 255, 0.50);
+  color: #1E2022;
   line-height: 1;
 }
 
 .exit-label {
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.40);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #1E2022;
   letter-spacing: 0.04em;
 }
 
@@ -136,8 +137,8 @@ function confirmExit() {
 
 /* ── Modal card ──────────────────────────────────────────────────────────── */
 .modal-card {
-  background: linear-gradient(160deg, #1a0d30 0%, #0e0820 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #FDF8E2;
+  border: 4px solid #1E2022;
   border-radius: 1.5rem;
   padding: 2rem 1.75rem 1.75rem;
   max-width: 360px;
@@ -146,10 +147,7 @@ function confirmExit() {
   flex-direction: column;
   align-items: center;
   gap: 0.875rem;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-    0 24px 60px rgba(0, 0, 0, 0.70),
-    0 8px 24px rgba(109, 40, 217, 0.20);
+  box-shadow: 8px 8px 0px #1E2022;
 }
 
 .modal-warning-icon {
@@ -167,16 +165,18 @@ function confirmExit() {
 
 .modal-title {
   font-family: 'Poppins', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 800;
-  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #1E2022;
   margin: 0;
   text-align: center;
 }
 
 .modal-body {
-  font-size: 0.875rem;
-  color: rgba(255, 255, 255, 0.50);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1E2022;
+  opacity: 0.8;
   text-align: center;
   margin: 0;
   line-height: 1.55;
@@ -193,32 +193,40 @@ function confirmExit() {
 
 .modal-btn {
   width: 100%;
-  padding: 0.9rem;
-  border-radius: 1rem;
+  padding: 1rem;
+  border-radius: 9999px;
   font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 900;
+  text-transform: uppercase;
   cursor: pointer;
   transition: all 0.15s ease;
   user-select: none;
   -webkit-user-select: none;
-  border: none;
+  border: 4px solid #1E2022;
+  box-shadow: 4px 4px 0px #1E2022;
+  color: #1E2022;
 }
-.modal-btn:active { transform: scale(0.97); }
+.modal-btn:active { 
+  transform: translate(2px, 2px); 
+  box-shadow: 2px 2px 0px #1E2022;
+}
 
 .modal-cancel {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.75);
+  background: #FFFFFF;
 }
-.modal-cancel:hover { background: rgba(255, 255, 255, 0.13); }
+.modal-cancel:hover { 
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1E2022;
+}
 
 .modal-confirm {
-  background: rgba(239, 68, 68, 0.18);
-  border: 1.5px solid rgba(239, 68, 68, 0.35);
-  color: rgb(248, 113, 113);
+  background: #FF6B6B;
 }
-.modal-confirm:hover { background: rgba(239, 68, 68, 0.28); }
+.modal-confirm:hover { 
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1E2022;
+}
 
 /* ── Transição do modal ──────────────────────────────────────────────────── */
 .modal-pop-enter-active { animation: modal-in  0.30s cubic-bezier(.34,1.56,.64,1) both; }

@@ -4,11 +4,20 @@ import { useGameStore } from '@/stores/game'
 const routes = [
   {
     path: '/',
+    name: 'Home',
+    component: () => import('@/views/HomeView.vue'),
+    beforeEnter: () => {
+      const store = useGameStore()
+      if (store.gameStarted && store.canStart) {
+        return { name: 'Game' }
+      }
+    },
+  },
+  {
+    path: '/setup',
     name: 'Setup',
     component: () => import('@/views/SetupView.vue'),
     beforeEnter: () => {
-      // Se há uma partida em andamento, redireciona de volta ao jogo
-      // (o estado foi restaurado do localStorage após refresh)
       const store = useGameStore()
       if (store.gameStarted && store.canStart) {
         return { name: 'Game' }

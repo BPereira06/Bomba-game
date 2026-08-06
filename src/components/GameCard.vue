@@ -75,38 +75,17 @@ defineProps({
   user-select: none;
   -webkit-user-select: none;
 
-  background: linear-gradient(160deg, #1e1040 0%, #120a2e 50%, #0d1a3a 100%);
-  border: 1px solid rgba(139, 92, 246, 0.28);
-
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-    0 2px 0 rgba(255, 255, 255, 0.07) inset,
-    0 18px 50px rgba(0, 0, 0, 0.65),
-    0 6px 18px rgba(109, 40, 217, 0.22),
-    4px 6px 0 rgba(0, 0, 0, 0.38);
+  background: #FFFFFF;
+  border: 4px solid #1E2022;
+  box-shadow: 8px 8px 0px #1E2022;
 
   animation: card-appear 0.45s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 
-/* Glow interno no topo */
-.game-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: radial-gradient(ellipse 70% 35% at 50% 0%, rgba(139,92,246,0.14), transparent);
-  pointer-events: none;
-}
-
-/* Textura de pontos */
+/* Remover texturas antigas */
+.game-card::before,
 .game-card::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 16px 16px;
-  pointer-events: none;
+  display: none;
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
@@ -119,8 +98,8 @@ defineProps({
 }
 
 .card-corner {
-  font-size: 14px;
-  opacity: 0.25;
+  font-size: 16px;
+  opacity: 0.7;
   line-height: 1;
   display: inline-block;
 }
@@ -136,38 +115,35 @@ defineProps({
 }
 
 .keyword-label {
-  font-size: 0.58rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(167, 139, 250, 0.55);
+  color: #1E2022;
+  opacity: 0.6;
   margin-bottom: 6px;
 }
 
 .keyword-text {
   font-family: 'Poppins', 'Inter', sans-serif;
   /* Tamanho responsivo: grande em telas maiores, compacto em menores */
-  font-size: clamp(1.6rem, 8vw, 2.2rem);
+  font-size: clamp(1.8rem, 8vw, 2.4rem);
   font-weight: 900;
   text-align: center;
   letter-spacing: 0.04em;
   line-height: 1.1;
   margin: 0;
-
-  background: linear-gradient(135deg, #f0abfc 0%, #c084fc 40%, #818cf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.35));
+  color: #E54B4B;
+  -webkit-text-stroke: 2px #1E2022;
+  text-shadow: 4px 4px 0px #1E2022;
 }
 
 .keyword-underline {
-  margin-top: 8px;
-  width: 40px;
-  height: 2.5px;
+  margin-top: 12px;
+  width: 60px;
+  height: 4px;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #7c3aed, #818cf8);
-  opacity: 0.65;
+  background: #1E2022;
 }
 
 /* ── Divisor ─────────────────────────────────────────────────────────────── */
@@ -184,8 +160,8 @@ defineProps({
 .card-divider::after {
   content: '';
   flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.30), transparent);
+  height: 3px;
+  background: #1E2022;
 }
 
 .divider-icon {
@@ -204,11 +180,11 @@ defineProps({
 }
 
 .forbidden-label {
-  font-size: 0.58rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 900;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(252, 165, 165, 0.50);
+  color: #E54B4B;
   text-align: center;
   margin-bottom: 8px;
 }
@@ -226,21 +202,23 @@ defineProps({
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(239, 68, 68, 0.09);
-  border: 1px solid rgba(239, 68, 68, 0.18);
+  background: #FFFFFF;
+  border: 3px solid #1E2022;
+  box-shadow: 2px 2px 0px #1E2022;
   border-radius: 10px;
   padding: 7px 11px;
   animation: forbidden-in 0.30s cubic-bezier(.34, 1.56, .64, 1) both;
 }
 
 .forbidden-bullet {
-  font-size: 0.55rem;
+  font-size: 0.6rem;
   font-weight: 900;
-  color: rgb(248, 113, 113);
-  background: rgba(239, 68, 68, 0.18);
+  color: #1E2022;
+  background: #FFB3B3;
+  border: 2px solid #1E2022;
   border-radius: 50%;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -249,10 +227,10 @@ defineProps({
 }
 
 .forbidden-word {
-  font-size: 0.78rem; /* ligeiramente menor para caber 5 sem overflow */
-  font-weight: 700;
+  font-size: 0.85rem;
+  font-weight: 800;
   letter-spacing: 0.05em;
-  color: rgba(254, 202, 202, 0.88);
+  color: #1E2022;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -270,10 +248,11 @@ defineProps({
 }
 
 .card-id {
-  font-size: 0.55rem;
-  font-weight: 600;
+  font-size: 0.65rem;
+  font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(255, 255, 255, 0.18);
+  color: #1E2022;
+  opacity: 0.5;
 }
 
 /* ── Animações ────────────────────────────────────────────────────────────── */

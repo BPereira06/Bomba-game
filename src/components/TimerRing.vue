@@ -22,9 +22,9 @@ const isUrgent = computed(() => props.timeLeft <= 10 && props.timeLeft > 0)
 const isDone   = computed(() => props.timeLeft <= 0)
 
 const ringColor = computed(() => {
-  if (isDone.value || isUrgent.value) return '#ef4444'
-  if (isLow.value)                    return '#f59e0b'
-  return '#818cf8'
+  if (isDone.value || isUrgent.value) return '#FF6B6B'
+  if (isLow.value)                    return '#F7D070'
+  return '#4ECDC4'
 })
 </script>
 
@@ -37,19 +37,19 @@ const ringColor = computed(() => {
   >
     <!-- SVG ring -->
     <svg width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
-      <!-- Track -->
+      <!-- Background + Border -->
       <circle
         cx="55" cy="55" :r="RADIUS"
-        fill="none"
-        stroke="rgba(255,255,255,0.08)"
-        stroke-width="7"
+        fill="#FFFFFF"
+        stroke="#1E2022"
+        stroke-width="4"
       />
       <!-- Progresso -->
       <circle
         cx="55" cy="55" :r="RADIUS"
         fill="none"
         :stroke="ringColor"
-        stroke-width="7"
+        stroke-width="8"
         stroke-linecap="round"
         :stroke-dasharray="CIRC"
         :stroke-dashoffset="dashoffset"
@@ -79,12 +79,13 @@ const ringColor = computed(() => {
 .ring-label {
   position: absolute;
   font-family: 'Poppins', 'Inter', sans-serif;
-  font-size: 1.9rem;
+  font-size: 2.2rem;
   font-weight: 900;
   line-height: 1;
   transition: color 0.4s ease;
   pointer-events: none;
   user-select: none;
+  -webkit-text-stroke: 1px #1E2022;
 }
 
 /* Pulsa quando urgente */

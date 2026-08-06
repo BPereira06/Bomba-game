@@ -29,30 +29,18 @@ function selectMode(modo) {
 }
 
 // ── Avatar colors ─────────────────────────────────────────────────────────
-const AVATAR_GRADIENTS = [
-  'from-violet-500 to-purple-700',
-  'from-indigo-500 to-blue-700',
-  'from-pink-500 to-rose-700',
-  'from-emerald-500 to-teal-700',
-  'from-amber-500 to-orange-700',
-  'from-sky-500 to-cyan-700',
-  'from-fuchsia-500 to-pink-700',
-  'from-lime-500 to-green-700',
+const AVATAR_COLORS = [
+  'bg-[#4ECDC4]', 'bg-[#FF6B6B]', 'bg-[#F7D070]', 'bg-[#A8E6CF]',
+  'bg-[#FF8B94]', 'bg-[#C5A3FF]', 'bg-[#98DDCA]', 'bg-[#FFAAA5]'
 ]
 
-const TIMES_GRADIENTS = [
-  'from-red-500 to-rose-700',
-  'from-blue-500 to-indigo-700',
-  'from-green-500 to-emerald-700',
-  'from-yellow-500 to-amber-700',
-  'from-purple-500 to-violet-700',
-  'from-orange-500 to-red-700',
-  'from-cyan-500 to-sky-700',
-  'from-teal-500 to-green-700',
+const TIMES_COLORS = [
+  'bg-[#FF6B6B]', 'bg-[#4ECDC4]', 'bg-[#A8E6CF]', 'bg-[#F7D070]',
+  'bg-[#C5A3FF]', 'bg-[#FF8B94]', 'bg-[#98DDCA]', 'bg-[#FFAAA5]'
 ]
 
 function avatarGradient(index) {
-  const arr = store.isTimesMode ? TIMES_GRADIENTS : AVATAR_GRADIENTS
+  const arr = store.isTimesMode ? TIMES_COLORS : AVATAR_COLORS
   return arr[index % arr.length]
 }
 
@@ -113,13 +101,11 @@ function startBtnLabel() {
 
     <!-- ── Header ─────────────────────────────────────────────────────── -->
     <header class="pt-10 pb-4 px-5 text-center animate-slide-up">
-      <span class="text-4xl block mb-2">💣</span>
-      <h1 class="font-['Poppins'] text-4xl font-black tracking-tight
-                 bg-gradient-to-br from-white via-violet-200 to-indigo-400
-                 bg-clip-text text-transparent">
+      <span class="text-5xl block mb-2">💣</span>
+      <h1 class="font-['Poppins'] text-5xl font-black tracking-tight title-bomba">
         Bomba!
       </h1>
-      <p class="text-white/40 text-sm mt-1 font-medium">
+      <p class="text-[#1E2022] text-sm mt-2 font-bold opacity-80">
         O jogo de palavras proibidas
       </p>
     </header>
@@ -166,7 +152,7 @@ function startBtnLabel() {
 
       <!-- ── Timer ─────────────────────────────────────────────────── -->
       <section class="section-card animate-slide-up" style="animation-delay:.10s">
-        <h2 class="text-white/80 font-semibold text-sm uppercase tracking-widest mb-3">
+        <h2 class="text-[#1E2022] font-black text-sm uppercase tracking-widest mb-3">
           ⏱ Tempo por rodada
         </h2>
         <div class="flex gap-3">
@@ -176,11 +162,11 @@ function startBtnLabel() {
             :id="`timer-${opt.value}`"
             :aria-pressed="store.roundDuration === opt.value"
             @click="store.setRoundDuration(opt.value)"
-            class="flex-1 py-3 rounded-xl font-bold text-base transition-all duration-200
-                   active:scale-95 border"
+            class="flex-1 py-3 rounded-2xl font-black text-base transition-all duration-200
+                   active:scale-95 border-[3px]"
             :class="store.roundDuration === opt.value
-              ? 'bg-gradient-to-br from-violet-600 to-indigo-600 border-violet-500 text-white shadow-lg shadow-violet-900/40'
-              : 'glass border-white/10 text-white/50 hover:text-white hover:bg-white/10'"
+              ? 'bg-[#F7D070] border-[#1E2022] text-[#1E2022] shadow-[4px_4px_0px_#1E2022]'
+              : 'bg-white border-[#1E2022] text-[#1E2022] hover:bg-gray-50 shadow-[4px_4px_0px_#1E2022] opacity-80'"
           >
             {{ opt.label }}
           </button>
@@ -192,9 +178,9 @@ function startBtnLabel() {
 
         <!-- Título dinâmico -->
         <Transition name="label-fade" mode="out-in">
-          <h2 :key="store.modoJogo" class="text-white/80 font-semibold text-sm uppercase tracking-widest mb-3">
+          <h2 :key="store.modoJogo" class="text-[#1E2022] font-black text-sm uppercase tracking-widest mb-3">
             {{ store.sectionTitle }}
-            <span class="ml-2 bg-violet-600/30 text-violet-300 text-xs px-2 py-0.5 rounded-full font-bold">
+            <span class="ml-2 bg-[#E54B4B] text-white text-xs px-2 py-0.5 rounded-full font-bold border-2 border-[#1E2022]">
               {{ store.playerCount }}
             </span>
           </h2>
@@ -228,7 +214,7 @@ function startBtnLabel() {
         </div>
 
         <!-- Erro de input -->
-        <p v-if="inputError" class="text-red-400 text-xs font-medium mb-3 pl-1 animate-fade-in">
+        <p v-if="inputError" class="text-red-500 text-xs font-bold mb-3 pl-1 animate-fade-in">
           ⚠ {{ inputError }}
         </p>
 
@@ -237,14 +223,14 @@ function startBtnLabel() {
           <p
             v-if="store.playerCount === 0"
             :key="`empty-${store.modoJogo}`"
-            class="text-white/30 text-xs text-center py-4"
+            class="text-[#1E2022] opacity-60 text-xs font-bold text-center py-4"
           >
             Adicione pelo menos 2 {{ store.entityLabelPlural }} para começar.
           </p>
           <p
             v-else-if="store.playerCount === 1"
             :key="`one-${store.modoJogo}`"
-            class="text-amber-400/70 text-xs text-center py-2 font-medium"
+            class="text-[#E54B4B] text-xs font-bold text-center py-2"
           >
             ☝ Adicione mais 1 {{ store.entityLabel.toLowerCase() }} para liberar o início.
           </p>
@@ -259,32 +245,32 @@ function startBtnLabel() {
           <li
             v-for="(player, index) in store.players"
             :key="player.id"
-            class="flex items-center gap-3 glass rounded-2xl px-4 py-3 animate-slide-up"
+            class="flex items-center gap-3 bg-white border-4 border-[#1E2022] shadow-[4px_4px_0px_#1E2022] rounded-2xl px-4 py-3 animate-slide-up"
           >
             <!-- Avatar -->
             <div
-              class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0
-                     bg-gradient-to-br font-bold text-sm text-white shadow-md"
+              class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0
+                     font-black text-sm text-[#1E2022] border-[3px] border-[#1E2022]"
               :class="avatarGradient(index)"
             >
               {{ avatarInitial(player.name) }}
             </div>
 
             <!-- Nome -->
-            <span class="flex-1 font-semibold text-white/90 truncate">
+            <span class="flex-1 font-black text-[#1E2022] truncate text-lg">
               {{ player.name }}
             </span>
 
             <!-- Badge de modo times -->
             <span
               v-if="store.isTimesMode"
-              class="text-amber-400/60 text-xs font-bold uppercase tracking-wider"
+              class="text-[#1E2022] bg-[#F7D070] border-2 border-[#1E2022] px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
             >
               Time
             </span>
 
             <!-- Score inicial -->
-            <span class="text-white/30 text-xs font-medium">0 pts</span>
+            <span class="text-[#1E2022] font-bold text-xs opacity-70">0 pts</span>
 
             <!-- Remover -->
             <button
@@ -304,8 +290,8 @@ function startBtnLabel() {
       <Transition name="fade">
         <div
           v-if="startError"
-          class="glass border border-red-500/30 rounded-2xl px-4 py-3 text-center
-                 text-red-400 text-sm font-medium animate-pop-in"
+          class="bg-white border-4 border-[#E54B4B] rounded-2xl px-4 py-3 text-center
+                 text-[#E54B4B] shadow-[4px_4px_0px_#E54B4B] text-sm font-black animate-pop-in"
         >
           ⚠ Adicione pelo menos 2 {{ store.entityLabelPlural }} para começar!
         </div>
@@ -314,8 +300,7 @@ function startBtnLabel() {
     </main>
 
     <!-- ── Botão de início ────────────────────────────────────────────── -->
-    <footer class="sticky bottom-0 px-4 pb-8 pt-4
-                   bg-gradient-to-t from-slate-950 via-slate-950/90 to-transparent">
+    <footer class="sticky bottom-0 px-4 pb-8 pt-4">
       <button
         id="start-game-btn"
         @click="tryStart"
@@ -330,20 +315,27 @@ function startBtnLabel() {
 </template>
 
 <style scoped>
+/* ── Título Bomba! ──────────────────────────────────────────────────────── */
+.title-bomba {
+  color: #F7D070;
+  -webkit-text-stroke: 3px #1E2022;
+  text-shadow: 6px 6px 0px #1E2022;
+}
+
 /* ── Seletor de modo ──────────────────────────────────────────────────────── */
 .mode-section-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: #1E2022;
   margin-bottom: 0.625rem;
 }
 
 .mode-selector {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.625rem;
+  gap: 0.75rem;
 }
 
 .mode-btn {
@@ -353,45 +345,45 @@ function startBtnLabel() {
   gap: 0.2rem;
   padding: 0.875rem 0.75rem;
   border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
+  border: 4px solid #1E2022;
+  box-shadow: 4px 4px 0px #1E2022;
   cursor: pointer;
   transition: all 0.20s ease;
   user-select: none;
   -webkit-user-select: none;
 }
 .mode-btn:hover:not(.mode-btn--active) {
-  background: rgba(255, 255, 255, 0.10);
-  border-color: rgba(255, 255, 255, 0.14);
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #1E2022;
 }
-.mode-btn:active { transform: scale(0.97); }
+.mode-btn:active { 
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #1E2022;
+}
 
 .mode-btn--active {
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.30), rgba(67, 56, 202, 0.25));
-  border-color: rgba(139, 92, 246, 0.55);
-  box-shadow: 0 0 20px rgba(109, 40, 217, 0.20), inset 0 1px 0 rgba(255,255,255,0.08);
+  background: #F7D070;
+  box-shadow: inset 0px 4px 0px rgba(255,255,255,0.4);
 }
 
 .mode-icon {
-  font-size: 1.5rem;
+  font-size: 1.8rem;
   line-height: 1;
 }
 
 .mode-name {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #1E2022;
 }
-
-.mode-btn--active .mode-name { color: #fff; }
 
 .mode-desc {
   font-size: 0.65rem;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.35);
+  font-weight: 700;
+  color: #1E2022;
+  opacity: 0.7;
 }
-
-.mode-btn--active .mode-desc { color: rgba(167, 139, 250, 0.70); }
 
 /* ── Transição de label ──────────────────────────────────────────────────── */
 .label-fade-enter-active { transition: opacity 0.2s ease, transform 0.2s ease; }
