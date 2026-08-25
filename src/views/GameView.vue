@@ -31,32 +31,18 @@ const store  = useGameStore()
 /** @type {import('vue').Ref<'transition' | 'playing' | 'roundSummary'>} */
 const phase = ref('transition')
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BARALHO SEM REPETIÇÃO
-// ─────────────────────────────────────────────────────────────────────────────
-function shuffle(arr) {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-
-const deck        = ref(shuffle(cartas))
-const deckPointer = ref(0)
-const currentCard = ref(null)
-const cardKey     = ref(0)   // força re-render da animação ao trocar carta
+const cardKey = ref(0) // força re-render da animação ao trocar carta
+const currentCard = computed(() => store.currentCard)
 
 function drawCard() {
-  // Reembaralha ao esgotar o baralho
-  if (deckPointer.value >= deck.value.length) {
-    deck.value    = shuffle(cartas)
-    deckPointer.value = 0
+  const hasCard = store.drawNextCard()
+  if (!hasCard) {
+    stopTimer()
+    router.push({ name: 'Results' })
+    return false
   }
-  currentCard.value = deck.value[deckPointer.value]
-  deckPointer.value++
   cardKey.value++
+  return true
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -95,8 +81,15 @@ const roundPoints = ref(0)  // delta acumulado desta rodada
 
 /** Jogador apertou "Iniciar Rodada" */
 function onStartRound() {
+  if (store.endReason) {
+    router.push({ name: 'Results' })
+    return
+  }
+
   roundPoints.value = 0
-  drawCard()               // sorteia a primeira carta ANTES de exibir a tela
+  const ok = drawCard()
+  if (!ok) return // acabou as cartas, já redirecionou para Results
+
   phase.value = 'playing'
   startTimer()
 }
@@ -115,8 +108,15 @@ function onTimeout() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function onCorrect() {
-  store.addScore(store.currentPlayer.id, 1)
+  const won = store.addScore(store.currentPlayer.id, 1)
   roundPoints.value++
+
+  if (won) {
+    stopTimer()
+    router.push({ name: 'Results' })
+    return
+  }
+
   drawCard()
 }
 
@@ -138,12 +138,18 @@ function onSkip() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function onNextPlayer() {
+  if (store.endReason) {
+    router.push({ name: 'Results' })
+    return
+  }
+
   store.nextPlayer()
   phase.value = 'transition'
 }
 
 function onEndGame() {
   stopTimer()
+  store.endReason = 'manual'
   router.push({ name: 'Results' })
 }
 

@@ -1,21 +1,19 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import cartas from '@/data/cartas.json'
+
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
 
 /**
  * Store global do jogo Bomba! (Taboo)
  * Persiste automaticamente no localStorage via pinia-plugin-persistedstate.
- *
- * `modoJogo` controla o modo de jogo:
- *   'individual' → jogadores individuais
- *   'times'      → times/equipes
- *
- * Em ambos os modos os dados são armazenados no mesmo array `players`
- * (nome + score). A diferença está nos textos exibidos na interface.
- *
- * Fluxo de turnos (idêntico para Individual e Times):
- *   startGame() → currentPlayerIndex = 0, roundNumber = 1
- *   nextPlayer() → incrementa o índice (round-robin) + incrementa roundNumber
- *   resetGame() / restartGame() → reinicia tudo
  */
 export const useGameStore = defineStore('game', () => {
 
@@ -27,23 +25,28 @@ export const useGameStore = defineStore('game', () => {
   /** Duração do temporizador por rodada (segundos) */
   const roundDuration = ref(60)
 
+  /** Meta de pontos para vencer (10, 20, 30, 0=ilimitado) */
+  const targetScore = ref(20)
+
   /** Índice do jogador / time da vez (round-robin) */
   const currentPlayerIndex = ref(0)
 
   /** Partida em andamento */
   const gameStarted = ref(false)
 
-  /**
-   * Número da rodada atual (começa em 1, incrementa a cada nextPlayer()).
-   * Permite exibir "Rodada X" na interface.
-   */
+  /** Número da rodada atual */
   const roundNumber = ref(1)
 
-  /**
-   * Modo de jogo selecionado.
-   * @type {import('vue').Ref<'individual' | 'times'>}
-   */
+  /** Modo de jogo selecionado ('individual' | 'times') */
   const modoJogo = ref('individual')
+
+  /** Deck de cartas ativas e usadas na partida atual */
+  const activeDeck = ref([])
+  const usedCards = ref([])
+  const currentCard = ref(null)
+
+  /** Razão do término de jogo: 'target_reached' | 'cards_out' | 'manual' | null */
+  const endReason = ref(null)
 
   // ── Computed — helpers de dados ──────────────────────────────────────────
 
@@ -51,7 +54,7 @@ export const useGameStore = defineStore('game', () => {
   const canStart      = computed(() => players.value.length >= 2)
   const currentPlayer = computed(() => players.value[currentPlayerIndex.value] ?? null)
 
-  /** Ranking ordenado por pontuação decrescente (estável: empate mantém ordem original) */
+  /** Ranking ordenado por pontuação decrescente */
   const ranking = computed(() =>
     [...players.value]
       .map((p, originalIndex) => ({ ...p, originalIndex }))
@@ -66,54 +69,54 @@ export const useGameStore = defineStore('game', () => {
   /** Id do(s) líder(es) atual(is) */
   const leaderIds = computed(() => {
     const max = topScore.value
-    // Empate: múltiplos líderes
     return players.value.filter((p) => p.score === max && max > 0).map((p) => p.id)
   })
 
   const isTimesMode = computed(() => modoJogo.value === 'times')
 
+  /** Verifica se a pontuação meta foi atingida por algum jogador/time */
+  const isTargetReached = computed(() =>
+    targetScore.value > 0 && topScore.value >= targetScore.value
+  )
+
+  /** Cartas restantes no deck ativo */
+  const remainingCardsCount = computed(() => activeDeck.value.length)
+
   // ── Computed — textos dinâmicos por modo ─────────────────────────────────
 
-  /** "Jogador" | "Time" */
   const entityLabel = computed(() =>
     isTimesMode.value ? 'Time' : 'Jogador'
   )
 
-  /** "jogadores" | "times" (minúsculo para uso inline) */
   const entityLabelPlural = computed(() =>
     isTimesMode.value ? 'times' : 'jogadores'
   )
 
-  /**
-   * Prefixo de turno
-   * Individual: "Vez de"  → "Vez de Ana"
-   * Times:      "Vez do"  → "Vez do Time Azul"
-   */
   const turnPrefix = computed(() =>
     isTimesMode.value ? 'Vez do' : 'Vez de'
   )
 
-  /** Placeholder do campo de cadastro */
   const inputPlaceholder = computed(() =>
     isTimesMode.value ? 'Nome do time...' : 'Nome do jogador...'
   )
 
-  /** Título da seção de cadastro */
   const sectionTitle = computed(() =>
     isTimesMode.value ? '🏆 Times' : '👥 Jogadores'
   )
 
-  /** Chip de ícone para o turno ativo */
   const turnIcon = computed(() =>
     isTimesMode.value ? '🏆' : '👤'
   )
 
   // ── Actions ──────────────────────────────────────────────────────────────
 
-  /** Define o modo de jogo (limpa jogadores ao trocar) */
-  function setModoJogo(/** @type {'individual'|'times'} */ modo) {
+  function setModoJogo(modo) {
     modoJogo.value = modo
     if (players.value.length > 0) players.value = []
+  }
+
+  function setTargetScore(score) {
+    targetScore.value = score
   }
 
   function addPlayer(name) {
@@ -147,73 +150,108 @@ export const useGameStore = defineStore('game', () => {
   /**
    * Inicia a partida:
    * - Zera todas as pontuações
-   * - Começa no primeiro jogador/time
-   * - Inicia na rodada 1
+   * - Embaralha o baralho completo sem repetição
    */
   function startGame() {
     if (!canStart.value) return
     players.value.forEach((p) => (p.score = 0))
     currentPlayerIndex.value = 0
     roundNumber.value        = 1
+    activeDeck.value         = shuffle([...cartas])
+    usedCards.value          = []
+    currentCard.value        = null
+    endReason.value          = null
     gameStarted.value        = true
   }
 
   /**
-   * Adiciona `points` ao score do jogador (pode ser negativo).
-   * Score nunca vai abaixo de 0.
+   * Puxa a próxima carta do deck ativo.
+   * Guarda a carta atual nas `usedCards`.
+   * Retorna `false` se não houver mais cartas disponíveis.
    */
-  function addScore(playerId, points) {
-    const player = players.value.find((p) => p.id === playerId)
-    if (!player) return
-    player.score = Math.max(0, player.score + points)
+  function drawNextCard() {
+    if (currentCard.value) {
+      usedCards.value.push(currentCard.value)
+      currentCard.value = null
+    }
+
+    if (activeDeck.value.length === 0) {
+      endReason.value = 'cards_out'
+      return false
+    }
+
+    currentCard.value = activeDeck.value.pop()
+    return true
   }
 
   /**
-   * Avança para o próximo jogador/time (round-robin) e incrementa a rodada.
-   * Funciona identicamente para Modo Individual e Modo Times.
+   * Adiciona `points` ao score do jogador.
+   * Retorna `true` se a meta de pontos foi atingida.
    */
+  function addScore(playerId, points) {
+    const player = players.value.find((p) => p.id === playerId)
+    if (!player) return false
+    player.score = Math.max(0, player.score + points)
+
+    if (isTargetReached.value) {
+      endReason.value = 'target_reached'
+      return true
+    }
+    return false
+  }
+
   function nextPlayer() {
     currentPlayerIndex.value =
       (currentPlayerIndex.value + 1) % players.value.length
     roundNumber.value++
   }
 
-  /** Reseta o jogo completamente (limpa tudo, inclusive modoJogo) */
   function resetGame() {
     players.value            = []
     roundDuration.value      = 60
+    targetScore.value        = 20
     currentPlayerIndex.value = 0
     roundNumber.value        = 1
     gameStarted.value        = false
     modoJogo.value           = 'individual'
+    activeDeck.value         = []
+    usedCards.value          = []
+    currentCard.value        = null
+    endReason.value          = null
   }
 
-  /** Reinicia com os mesmos jogadores/times (zera pontuações, mantém modo) */
   function restartGame() {
     players.value.forEach((p) => (p.score = 0))
     currentPlayerIndex.value = 0
     roundNumber.value        = 1
+    activeDeck.value         = shuffle([...cartas])
+    usedCards.value          = []
+    currentCard.value        = null
+    endReason.value          = null
     gameStarted.value        = true
   }
 
   return {
     // state
-    players, roundDuration, currentPlayerIndex, gameStarted, roundNumber, modoJogo,
+    players, roundDuration, targetScore, currentPlayerIndex, gameStarted,
+    roundNumber, modoJogo, activeDeck, usedCards, currentCard, endReason,
     // computed — dados
-    playerCount, canStart, currentPlayer, ranking, topScore, leaderIds, isTimesMode,
+    playerCount, canStart, currentPlayer, ranking, topScore, leaderIds,
+    isTimesMode, isTargetReached, remainingCardsCount,
     // computed — textos
     entityLabel, entityLabelPlural, turnPrefix,
     inputPlaceholder, sectionTitle, turnIcon,
     // actions
-    setModoJogo, addPlayer, removePlayer, setRoundDuration,
-    startGame, addScore, nextPlayer, resetGame, restartGame,
+    setModoJogo, setTargetScore, addPlayer, removePlayer, setRoundDuration,
+    startGame, drawNextCard, addScore, nextPlayer, resetGame, restartGame,
   }
 }, {
   persist: {
     key: 'bomba-game-state',
     pick: [
-      'players', 'roundDuration', 'currentPlayerIndex',
-      'gameStarted', 'roundNumber', 'modoJogo',
+      'players', 'roundDuration', 'targetScore', 'currentPlayerIndex',
+      'gameStarted', 'roundNumber', 'modoJogo', 'activeDeck',
+      'usedCards', 'currentCard', 'endReason',
     ],
   },
 })

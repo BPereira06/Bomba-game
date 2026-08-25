@@ -107,9 +107,27 @@ function newGame() {
 
     <!-- ── Header ────────────────────────────────────────────────────── -->
     <header class="results-header">
-      <div class="trophy-icon">🏆</div>
-      <h1 class="results-title">Jogo Encerrado!</h1>
-      <p class="results-subtitle">
+      <div class="trophy-icon">
+        {{ store.endReason === 'cards_out' ? '🎴' : '🏆' }}
+      </div>
+      <h1 class="results-title">
+        {{
+          store.endReason === 'target_reached'
+            ? 'Temos um Campeão!'
+            : store.endReason === 'cards_out'
+            ? 'Baralho Esgotado!'
+            : 'Jogo Encerrado!'
+        }}
+      </h1>
+      <p class="results-subtitle" v-if="store.endReason === 'target_reached'">
+        <strong>{{ winner?.name }}</strong> atingiu a meta de
+        <strong>{{ store.targetScore }} pts</strong> e venceu!
+      </p>
+      <p class="results-subtitle" v-else-if="store.endReason === 'cards_out'">
+        As cartas do baralho acabaram!
+        <strong>{{ winner?.name }}</strong> venceu com <strong>{{ winner?.score }} pts</strong>.
+      </p>
+      <p class="results-subtitle" v-else>
         <strong>{{ winner?.name }}</strong>
         {{ store.isTimesMode ? 'venceu a partida' : 'venceu' }} com
         <strong>{{ winner?.score }} pts</strong>

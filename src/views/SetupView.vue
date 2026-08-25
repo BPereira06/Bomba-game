@@ -18,6 +18,17 @@ const DURATION_OPTIONS = [
   { label: '90s', value: 90 },
 ]
 
+const TARGET_OPTIONS = [
+  { label: '10 pts', value: 10 },
+  { label: '20 pts', value: 20 },
+  { label: '30 pts', value: 30 },
+  { label: 'Ilimitado ∞', value: 0 },
+]
+
+function goHome() {
+  router.push({ name: 'Home' })
+}
+
 // ── Modo de jogo ──────────────────────────────────────────────────────────
 function selectMode(modo) {
   if (store.modoJogo === modo) return
@@ -97,7 +108,17 @@ function startBtnLabel() {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col">
+  <div class="min-h-screen flex flex-col relative">
+
+    <!-- ── Botão Voltar ────────────────────────────────────────────────── -->
+    <button
+      id="back-home-btn"
+      @click="goHome"
+      class="absolute top-4 left-4 flex items-center gap-1.5 bg-white border-[3px] border-[#1E2022] shadow-[3px_3px_0px_#1E2022] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_#1E2022] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0px_#1E2022] rounded-full px-4 py-2 font-black text-xs uppercase tracking-wider text-[#1E2022] transition-all cursor-pointer z-10"
+      aria-label="Voltar para a tela inicial"
+    >
+      <span>←</span> Voltar
+    </button>
 
     <!-- ── Header ─────────────────────────────────────────────────────── -->
     <header class="pt-10 pb-4 px-5 text-center animate-slide-up">
@@ -165,6 +186,29 @@ function startBtnLabel() {
             class="flex-1 py-3 rounded-2xl font-black text-base transition-all duration-200
                    active:scale-95 border-[3px]"
             :class="store.roundDuration === opt.value
+              ? 'bg-[#F7D070] border-[#1E2022] text-[#1E2022] shadow-[4px_4px_0px_#1E2022]'
+              : 'bg-white border-[#1E2022] text-[#1E2022] hover:bg-gray-50 shadow-[4px_4px_0px_#1E2022] opacity-80'"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+      </section>
+
+      <!-- ── Meta de Pontos ─────────────────────────────────────────── -->
+      <section class="section-card animate-slide-up" style="animation-delay:.14s">
+        <h2 class="text-[#1E2022] font-black text-sm uppercase tracking-widest mb-3">
+          🎯 Meta de Pontos para Vencer
+        </h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button
+            v-for="opt in TARGET_OPTIONS"
+            :key="opt.value"
+            :id="`target-${opt.value}`"
+            :aria-pressed="store.targetScore === opt.value"
+            @click="store.setTargetScore(opt.value)"
+            class="py-3 px-2 rounded-2xl font-black text-sm transition-all duration-200
+                   active:scale-95 border-[3px]"
+            :class="store.targetScore === opt.value
               ? 'bg-[#F7D070] border-[#1E2022] text-[#1E2022] shadow-[4px_4px_0px_#1E2022]'
               : 'bg-white border-[#1E2022] text-[#1E2022] hover:bg-gray-50 shadow-[4px_4px_0px_#1E2022] opacity-80'"
           >
