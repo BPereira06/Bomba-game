@@ -21,6 +21,13 @@ import TurnTransition from '@/components/TurnTransition.vue'
 import RoundSummary  from '@/components/RoundSummary.vue'
 import ExitGameButton from '@/components/ExitGameButton.vue'
 import cartas        from '@/data/cartas.json'
+import {
+  playCorrectSFX,
+  playWrongSFX,
+  playExplosionSFX,
+  playTensionTick,
+  stopLobbyMusic,
+} from '@/services/audio'
 
 const router = useRouter()
 const store  = useGameStore()
@@ -38,6 +45,7 @@ function drawCard() {
   const hasCard = store.drawNextCard()
   if (!hasCard) {
     stopTimer()
+    playExplosionSFX()
     router.push({ name: 'Results' })
     return false
   }
@@ -55,6 +63,12 @@ function startTimer() {
   timeLeft.value = store.roundDuration
   timerInterval  = setInterval(() => {
     timeLeft.value--
+
+    // Clímax: últimos 5 segundos dispara áudio de tensão
+    if (timeLeft.value <= 5 && timeLeft.value > 0) {
+      playTensionTick(timeLeft.value)
+    }
+
     if (timeLeft.value <= 0) {
       clearInterval(timerInterval)
       timerInterval = null
@@ -86,6 +100,7 @@ function onStartRound() {
     return
   }
 
+  stopLobbyMusic()
   roundPoints.value = 0
   const ok = drawCard()
   if (!ok) return // acabou as cartas, já redirecionou para Results
@@ -96,10 +111,7 @@ function onStartRound() {
 
 /** Temporizador zerou */
 function onTimeout() {
-  // Vibração nativa — padrão longo-curto-longo
-  if ('vibrate' in navigator) {
-    navigator.vibrate([400, 120, 400, 120, 600])
-  }
+  playExplosionSFX()
   phase.value = 'roundSummary'
 }
 
@@ -108,6 +120,7 @@ function onTimeout() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function onCorrect() {
+  playCorrectSFX()
   const won = store.addScore(store.currentPlayer.id, 1)
   roundPoints.value++
 
@@ -121,6 +134,7 @@ function onCorrect() {
 }
 
 function onWrong() {
+  playWrongSFX()
   // Perde 1 ponto (score mínimo = 0)
   if ((store.currentPlayer?.score ?? 0) > 0) {
     store.addScore(store.currentPlayer.id, -1)
