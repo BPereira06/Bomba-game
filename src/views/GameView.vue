@@ -423,7 +423,7 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
 
 /* ── Botões de ação ──────────────────────────────────────────────────────── */
 .playing-footer {
-  padding: 0.25rem 1.25rem 2.5rem;
+  padding: 1.25rem 1.25rem 2.5rem;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
