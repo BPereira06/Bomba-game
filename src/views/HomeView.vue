@@ -17,14 +17,14 @@ function goToSetup() {
     <!-- ── Header / Logo ────────────────────────────────────────────────── -->
     <header class="text-center mb-10 animate-slide-up">
       <span class="text-6xl block mb-4">💣</span>
-      <h1 class="font-['Poppins'] text-6xl font-black tracking-tight title-bomba mb-4">
+      <h1 class="text-6xl font-black tracking-tight title-bomba mb-4">
         Bomba!
       </h1>
       
       <!-- Subtitle badge -->
       <div class="inline-block bg-white border-4 border-[#1E2022] shadow-[4px_4px_0px_#1E2022] rounded-full px-4 py-2">
         <span class="text-[#1E2022] font-black text-xs tracking-widest uppercase">
-          Palavras Proibidas · Passe-e-jogue
+          Dê pistas. O pavio tá aceso!
         </span>
       </div>
     </header>
@@ -54,6 +54,7 @@ function goToSetup() {
 
 <style scoped>
 .title-bomba {
+  font-family: 'Poppins Logo', sans-serif;
   color: #F7D070;
   -webkit-text-stroke: 4px #1E2022;
   text-shadow: 8px 8px 0px #1E2022;

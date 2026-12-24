@@ -1,13 +1,42 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
-const IS_MUTED_KEY = 'bomba-audio-muted'
+const wasMuted = localStorage.getItem('bomba-audio-muted') === 'true'
 
-export const isMuted = ref(localStorage.getItem(IS_MUTED_KEY) === 'true')
-export const isUnlocked = ref(false)
+function savedVolume(key) {
+  const saved = localStorage.getItem(key)
+  const value = Number(saved)
+  if (saved !== null && Number.isFinite(value)) {
+    return Math.min(100, Math.max(0, value))
+  }
+  return wasMuted ? 0 : 100
+}
+
+const musicKey = 'bomba-music-volume'
+const effectsKey = 'bomba-effects-volume'
+export const musicVolume = ref(savedVolume(musicKey))
+export const effectsVolume = ref(savedVolume(effectsKey))
 
 let audioCtx = null
+let musicGain = null
+let effectsGain = null
 let lobbyOscInterval = null
 let explosionAudio = null
+
+function updateGains() {
+  if (!audioCtx) return
+  musicGain.gain.setTargetAtTime((musicVolume.value / 100) * 2, audioCtx.currentTime, 0.015)
+  effectsGain.gain.setTargetAtTime((effectsVolume.value / 100) * 1.8, audioCtx.currentTime, 0.015)
+}
+
+watch(musicVolume, (value) => {
+  localStorage.setItem(musicKey, String(value))
+  updateGains()
+})
+
+watch(effectsVolume, (value) => {
+  localStorage.setItem(effectsKey, String(value))
+  updateGains()
+})
 
 // Helper to get or initialize AudioContext
 function getAudioContext() {
@@ -15,6 +44,15 @@ function getAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext
     if (AudioContextClass) {
       audioCtx = new AudioContextClass()
+      musicGain = audioCtx.createGain()
+      effectsGain = audioCtx.createGain()
+      const compressor = audioCtx.createDynamicsCompressor()
+      compressor.threshold.value = -5
+      effectsGain.connect(compressor)
+      compressor.connect(audioCtx.destination)
+      musicGain.connect(audioCtx.destination)
+      musicGain.gain.value = (musicVolume.value / 100) * 2
+      effectsGain.gain.value = (effectsVolume.value / 100) * 1.8
     }
   }
   return audioCtx
@@ -30,20 +68,6 @@ export function unlockAudio() {
     if (ctx.state === 'suspended') {
       ctx.resume()
     }
-    isUnlocked.value = true
-  }
-}
-
-/**
- * Alterna Mudo / Som e persiste no localStorage
- */
-export function toggleMute() {
-  isMuted.value = !isMuted.value
-  localStorage.setItem(IS_MUTED_KEY, String(isMuted.value))
-  if (isMuted.value) {
-    stopLobbyMusic()
-  } else {
-    playLobbyMusic()
   }
 }
 
@@ -53,7 +77,7 @@ export function toggleMute() {
  * SFX: Clique de botão nos menus e telas do jogo
  */
 export function playClickSFX() {
-  if (isMuted.value) return
+  if (effectsVolume.value === 0) return
   unlockAudio()
   const ctx = getAudioContext()
   if (!ctx || ctx.state !== 'running') return
@@ -70,7 +94,7 @@ export function playClickSFX() {
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04)
 
   osc.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(effectsGain)
 
   osc.start(now)
   osc.stop(now + 0.04)
@@ -80,7 +104,7 @@ export function playClickSFX() {
  * SFX: Acerto (+1 ponto) — Acorde duplo brilhante
  */
 export function playCorrectSFX() {
-  if (isMuted.value) return
+  if (effectsVolume.value === 0) return
   unlockAudio()
   const ctx = getAudioContext()
   if (!ctx || ctx.state !== 'running') return
@@ -104,7 +128,7 @@ export function playCorrectSFX() {
 
   osc1.connect(gain)
   osc2.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(effectsGain)
 
   osc1.start(now)
   osc2.start(now + 0.16)
@@ -116,7 +140,7 @@ export function playCorrectSFX() {
  * SFX: Erro / Falou Proibida (-1 ponto) — Buzzer grave descendente
  */
 export function playWrongSFX() {
-  if (isMuted.value) return
+  if (effectsVolume.value === 0) return
   unlockAudio()
   const ctx = getAudioContext()
   if (!ctx || ctx.state !== 'running') return
@@ -133,7 +157,7 @@ export function playWrongSFX() {
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3)
 
   osc.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(effectsGain)
 
   osc.start(now)
   osc.stop(now + 0.3)
@@ -159,7 +183,7 @@ function playProceduralExplosion() {
   subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8)
 
   subOsc.connect(subGain)
-  subGain.connect(ctx.destination)
+  subGain.connect(effectsGain)
   subOsc.start(now)
   subOsc.stop(now + 0.8)
 
@@ -185,7 +209,7 @@ function playProceduralExplosion() {
 
   noise.connect(filter)
   filter.connect(noiseGain)
-  noiseGain.connect(ctx.destination)
+  noiseGain.connect(effectsGain)
 
   noise.start(now)
   noise.stop(now + 0.6)
@@ -195,7 +219,7 @@ function playProceduralExplosion() {
  * SFX: Fim de tempo (Toca o áudio de explosão /audio/explosion.mp3 + Vibração)
  */
 export function playExplosionSFX() {
-  if (isMuted.value) return
+  if (effectsVolume.value === 0) return
   unlockAudio()
   
   // Vibração haptic no mobile
@@ -205,7 +229,11 @@ export function playExplosionSFX() {
 
   try {
     if (!explosionAudio) {
-      explosionAudio = new Audio('/audio/explosion.mp3')
+      const ctx = getAudioContext()
+      if (!ctx) return
+      const audio = new Audio('/audio/explosion.mp3')
+      ctx.createMediaElementSource(audio).connect(effectsGain)
+      explosionAudio = audio
     }
     explosionAudio.currentTime = 0
     const playPromise = explosionAudio.play()
@@ -223,7 +251,7 @@ export function playExplosionSFX() {
  * SFX: Tensão dos últimos 5 segundos (Batimento/pavio/tic-tac acelerado)
  */
 export function playTensionTick(timeLeft = 5) {
-  if (isMuted.value) return
+  if (effectsVolume.value === 0) return
   unlockAudio()
   const ctx = getAudioContext()
   if (!ctx || ctx.state !== 'running') return
@@ -241,7 +269,7 @@ export function playTensionTick(timeLeft = 5) {
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09)
 
   osc.connect(gain)
-  gain.connect(ctx.destination)
+  gain.connect(effectsGain)
 
   osc.start(now)
   osc.stop(now + 0.09)
@@ -259,12 +287,12 @@ const LOBBY_CHORDS = [
 let chordIndex = 0
 
 export function playLobbyMusic() {
-  if (isMuted.value || lobbyOscInterval) return
+  if (lobbyOscInterval) return
   const ctx = getAudioContext()
   if (!ctx) return
 
   const triggerChord = () => {
-    if (isMuted.value || ctx.state !== 'running') return
+    if (musicVolume.value === 0 || ctx.state !== 'running') return
     const now = ctx.currentTime
     const chord = LOBBY_CHORDS[chordIndex % LOBBY_CHORDS.length]
     chordIndex++
@@ -280,7 +308,7 @@ export function playLobbyMusic() {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2)
 
       osc.connect(gain)
-      gain.connect(ctx.destination)
+      gain.connect(musicGain)
 
       osc.start(now)
       osc.stop(now + 2.3)

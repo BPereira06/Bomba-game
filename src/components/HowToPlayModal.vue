@@ -34,32 +34,37 @@ const emit = defineEmits(['close'])
             <div class="rule-card">
               <div class="rule-number">1</div>
               <div class="rule-content">
-                <h3>MONTE DOIS TIMES</h3>
-                <p>Ou escolha jogar individual. Adicione os nomes e clique em Iniciar Partida.</p>
+                <h3>ESCOLHA O MODO DE JOGO</h3>
+                <p>Cadastre pelo menos dois times no modo Em Times ou duas pessoas no modo Individual. Você pode adicionar quantos quiser.</p>
               </div>
             </div>
 
             <div class="rule-card">
               <div class="rule-number">2</div>
               <div class="rule-content">
-                <h3>TEMPO NO PAVIO</h3>
-                <p>O temporizador regressivo da rodada inicia assim que a vez é passada.</p>
+                <h3>DÊ PISTAS PARA A PALAVRA DO TOPO</h3>
+                <p>Na sua vez, toque em <strong>Iniciar Rodada</strong> e leia a carta em silêncio. Dê pistas para seu time adivinhar a palavra do topo. No modo Individual, as outras pessoas tentam adivinhar. Quem dá as pistas não pode dizer a palavra do topo nem nenhuma das cinco palavras proibidas abaixo dela.</p>
               </div>
             </div>
 
             <div class="rule-card">
               <div class="rule-number">3</div>
               <div class="rule-content">
-                <h3>NADA DE PALAVRAS PROIBIDAS</h3>
-                <p>As 5 palavras listadas na carta são proibidas. Faça seu time acertar a palavra-chave sem dizê-las!</p>
+                <h3>CONFIRA AS PALAVRAS PROIBIDAS</h3>
+                <p>No modo Em Times, uma pessoa do outro time acompanha a carta e escuta as pistas. Se ouvir uma palavra proibida, avisa na hora. Mantenha a carta fora da vista de quem está tentando adivinhar.</p>
               </div>
             </div>
 
             <div class="rule-card">
               <div class="rule-number">4</div>
               <div class="rule-content">
-                <h3>ACERTOU OU PASSOU</h3>
-                <p>Soma pontos se acertar, perde pontos (ou pula) se errar/falar a palavra proibida.</p>
+                <h3>MARQUE OS PONTOS</h3>
+                <ul class="score-rules">
+                  <li><strong>Acertou (+1)</strong> quando alguém adivinhar a palavra do topo.</li>
+                  <li><strong>Falou Proibida / Errou (−1)</strong> quando quem dá as pistas disser uma palavra proibida.</li>
+                  <li><strong>Pular (0)</strong> troca a carta sem marcar pontos. Na preparação, escolha entre sem pular, um pulo por rodada ou pulos ilimitados.</li>
+                </ul>
+                <p>A pontuação vai para o time ou a pessoa da vez. Continue com novas cartas até o tempo acabar.</p>
               </div>
             </div>
 
@@ -149,6 +154,7 @@ const emit = defineEmits(['close'])
   gap: 0.8rem;
   overflow-y: auto;
   padding-right: 0.25rem;
+  padding-bottom: 0.25rem;
 }
 
 .rule-card {
@@ -186,13 +192,22 @@ const emit = defineEmits(['close'])
   margin: 0 0 0.25rem 0;
 }
 
-.rule-content p {
+.rule-content p,
+.score-rules {
   font-size: 0.8rem;
   font-weight: 600;
   color: #1E2022;
   opacity: 0.8;
   margin: 0;
   line-height: 1.4;
+}
+
+.score-rules {
+  display: grid;
+  gap: 0.35rem;
+  list-style: disc;
+  padding-left: 1.1rem;
+  margin-bottom: 0.5rem;
 }
 
 /* ── Action Button ─────────────────────────────────────────────────────── */

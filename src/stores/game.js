@@ -27,6 +27,7 @@ export const useGameStore = defineStore('game', () => {
 
   /** Meta de pontos para vencer (10, 20, 30, 0=ilimitado) */
   const targetScore = ref(20)
+  const skipMode = ref('unlimited')
 
   /** Índice do jogador / time da vez (round-robin) */
   const currentPlayerIndex = ref(0)
@@ -210,6 +211,7 @@ export const useGameStore = defineStore('game', () => {
     players.value            = []
     roundDuration.value      = 60
     targetScore.value        = 20
+    skipMode.value           = 'unlimited'
     currentPlayerIndex.value = 0
     roundNumber.value        = 1
     gameStarted.value        = false
@@ -233,7 +235,7 @@ export const useGameStore = defineStore('game', () => {
 
   return {
     // state
-    players, roundDuration, targetScore, currentPlayerIndex, gameStarted,
+    players, roundDuration, targetScore, skipMode, currentPlayerIndex, gameStarted,
     roundNumber, modoJogo, activeDeck, usedCards, currentCard, endReason,
     // computed — dados
     playerCount, canStart, currentPlayer, ranking, topScore, leaderIds,
@@ -249,7 +251,7 @@ export const useGameStore = defineStore('game', () => {
   persist: {
     key: 'bomba-game-state',
     pick: [
-      'players', 'roundDuration', 'targetScore', 'currentPlayerIndex',
+      'players', 'roundDuration', 'targetScore', 'skipMode', 'currentPlayerIndex',
       'gameStarted', 'roundNumber', 'modoJogo', 'activeDeck',
       'usedCards', 'currentCard', 'endReason',
     ],

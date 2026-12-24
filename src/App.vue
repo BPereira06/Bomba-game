@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import SoundToggleButton from '@/components/SoundToggleButton.vue'
+import AudioSettingsButton from '@/components/AudioSettingsButton.vue'
 import {
   unlockAudio,
   playLobbyMusic,
@@ -20,7 +20,7 @@ function handleFirstInteraction() {
 
 function handleButtonClick(e) {
   const btn = e.target.closest('button, [role="button"]')
-  if (btn && btn.id !== 'sound-toggle-btn') {
+  if (btn && btn.id !== 'audio-settings-btn' && !btn.hasAttribute('data-custom-click-sound')) {
     playClickSFX()
   }
 }
@@ -53,6 +53,6 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <SoundToggleButton />
+  <AudioSettingsButton />
   <RouterView />
 </template>

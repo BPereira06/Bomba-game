@@ -88,6 +88,9 @@ function stopTimer() {
 // PONTUAÇÃO DA RODADA
 // ─────────────────────────────────────────────────────────────────────────────
 const roundPoints = ref(0)  // delta acumulado desta rodada
+const hasSkipped = ref(false)
+const canSkip = computed(() => store.skipMode === 'unlimited' ||
+  (store.skipMode === 'once' && !hasSkipped.value))
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TRANSIÇÕES DE FASE
@@ -102,6 +105,7 @@ function onStartRound() {
 
   stopLobbyMusic()
   roundPoints.value = 0
+  hasSkipped.value = false
   const ok = drawCard()
   if (!ok) return // acabou as cartas, já redirecionou para Results
 
@@ -144,6 +148,8 @@ function onWrong() {
 }
 
 function onSkip() {
+  if (phase.value !== 'playing' || !canSkip.value) return
+  hasSkipped.value = true
   drawCard()
 }
 
@@ -259,13 +265,15 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
           </button>
 
           <button
+            v-if="store.skipMode !== 'none'"
             id="skip-btn"
             class="action-btn skip"
+            :disabled="!canSkip"
             @click="onSkip"
-            aria-label="Pular carta, sem pontuação"
+            :aria-label="canSkip ? 'Pular carta, sem pontuação' : 'Pulo desta rodada já usado'"
           >
             <span class="action-icon">⤭</span>
-            <span class="action-label">Pular</span>
+            <span class="action-label">{{ canSkip ? 'Pular' : 'Pulo usado' }}</span>
             <span class="action-pts">0</span>
           </button>
         </div>
@@ -452,11 +460,11 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
   justify-content: center;
 }
 
-.action-btn:active { 
+.action-btn:active:not(:disabled) {
   transform: translate(2px, 2px); 
   box-shadow: 2px 2px 0px #1E2022;
 }
-.action-btn:hover {
+.action-btn:hover:not(:disabled) {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0px #1E2022;
 }
@@ -480,6 +488,11 @@ const isUrgent = computed(() => timeLeft.value <= 10 && timeLeft.value > 0)
 .skip {
   background: #F7D070;
   color: #1E2022;
+}
+
+.skip:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* Falou Proibida */
